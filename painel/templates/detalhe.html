@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{{ s.titulo }}{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('inicio') }}">Voltar para a fila</a></p>
+<h1>{{ s.titulo }}</h1>
+<dl class="numeros">
+  <div><dt>Situação</dt><dd>{{ s.situacao|capitalize }}</dd></div>
+  <div><dt>Prazo</dt><dd>{{ prazo|data }}</dd></div>
+  <div><dt>Área</dt><dd>{{ s.area }}</dd></div>
+  <div><dt>Impacto</dt><dd>{{ impacto|capitalize }}</dd></div>
+</dl>
+
+<form method="post" action="{{ url_for('mover', solicitacao_id=s.id) }}">
+  <input type="hidden" name="token" value="{{ session.token }}">
+  <input type="hidden" name="versao" value="{{ s.versao }}">
+  {% for acao in acoes %}<button name="acao" value="{{ acao }}">{{ acao|capitalize }}</button> {% endfor %}
+</form>
+
+<section>
+  <h2>Histórico</h2>
+  {% if eventos %}
+  <ul class="historico">
+    {% for e in eventos %}<li><time>{{ e.momento|momento }}</time> De {{ e.de }} para {{ e.para }}</li>{% endfor %}
+  </ul>
+  {% else %}<p>Nenhuma mudança registrada ainda.</p>{% endif %}
+</section>
+{% endblock %}

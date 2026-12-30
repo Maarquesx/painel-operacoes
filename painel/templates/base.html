@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Fila{% endblock %} | Painel de solicitações</title>
+  <link rel="icon" href="{{ url_for('static', filename='icone.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('inicio') }}">Painel de solicitações</a>
+    <span>Dados de demonstração</span>
+  </header>
+  <main>
+    {% for aviso in get_flashed_messages() %}<p class="aviso" role="status">{{ aviso }}</p>{% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

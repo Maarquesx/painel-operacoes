@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% set sinais = {"vencida": "▲", "vence logo": "◆", "no prazo": "●"} %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>O que fazer primeiro</h1>
+  <form class="filtro" method="get">
+    <label for="area">Área</label>
+    <select id="area" name="area">
+      <option value="">Todas</option>
+      {% for a in areas %}<option {% if a.area == area %}selected{% endif %}>{{ a.area }}</option>{% endfor %}
+    </select>
+    <button>Filtrar</button>
+  </form>
+</div>
+
+<dl class="numeros">
+  <div><dt>Pendentes</dt><dd>{{ resumo.pendentes }}</dd></div>
+  <div><dt>Vencidas</dt><dd>{{ resumo.vencidas }}</dd></div>
+  <div><dt>Vencem em até 2 dias</dt><dd>{{ resumo.vencem_logo }}</dd></div>
+  <div>
+    <dt>Concluídas no prazo, 30 dias</dt>
+    <dd>{% if resumo.no_prazo is none %}sem dados{% else %}{{ resumo.no_prazo }}%{% endif %}</dd>
+  </div>
+</dl>
+
+<div class="colunas">
+  <section>
+    <h2>Fila por prioridade</h2>
+    {% if itens %}
+    <table>
+      <thead><tr><th>Solicitação</th><th>Prazo</th><th>Situação</th><th><span class="oculto">Ação</span></th></tr></thead>
+      <tbody>
+      {% for i in itens %}
+        <tr>
+          <td>
+            <a href="{{ url_for('ver', solicitacao_id=i.id) }}">{{ i.titulo }}</a>
+            <small>{{ i.area }}: {{ i.prioridade.motivo }}</small>
+          </td>
+          <td>
+            <span class="faixa {{ i.prioridade.faixa|replace(' ', '-') }}"><i aria-hidden="true">{{ sinais[i.prioridade.faixa] }}</i>{{ i.prioridade.faixa|capitalize }}</span>
+            <small>{{ i.prazo|data }}</small>
+          </td>
+          <td>{{ i.situacao|capitalize }}</td>
+          <td>
+            {% set acao = acoes[i.situacao].keys()|first %}
+            <form method="post" action="{{ url_for('mover', solicitacao_id=i.id) }}">
+              <input type="hidden" name="token" value="{{ session.token }}">
+              <input type="hidden" name="versao" value="{{ i.versao }}">
+              <button name="acao" value="{{ acao }}">{{ acao|capitalize }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Nenhuma solicitação pendente nesta área.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Pendentes por área</h2>
+    <ul class="barras">
+      {% for a in areas %}
+      <li title="{{ a.area }}: {{ a.pendentes }} pendentes">
+        <span>{{ a.area }}</span>
+        <progress max="{{ maior }}" value="{{ a.pendentes }}" aria-label="{{ a.area }}"></progress>
+        <b>{{ a.pendentes }}</b>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
